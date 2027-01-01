@@ -4,7 +4,7 @@
 [![codeql](https://github.com/1995parham/go-element/actions/workflows/codeql.yml/badge.svg)](https://github.com/1995parham/go-element/actions/workflows/codeql.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-An [MCP](https://modelcontextprotocol.io) server that lets an AI agent read and send **end-to-end encrypted** Matrix / Element messages as you. It is one static Go binary built on [mautrix-go](https://github.com/mautrix/go) and the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). It needs no `libolm` and no Python.
+An [MCP](https://modelcontextprotocol.io) server that lets an AI agent read and send **end-to-end encrypted** Matrix / Element messages as you. It is one Go binary built on [mautrix-go](https://github.com/mautrix/go) and the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). It needs no `libolm` and no Python.
 
 - Reads and decrypts history, including rooms from before this device existed (key-backup restore).
 - Sends Markdown, as plain text and HTML, into encrypted rooms.
@@ -13,8 +13,10 @@ An [MCP](https://modelcontextprotocol.io) server that lets an AI agent read and 
 
 ## Quick start
 
+It needs Go 1.27.5 or later and a C compiler.
+
 ```sh
-go install -tags goolm github.com/1995parham/go-element/cmd/go-element@latest
+go install github.com/1995parham/go-element/cmd/go-element@latest
 
 # 1. log in: creates a NEW device called "go-element" (password from a prompt, a pipe or GO_ELEMENT_PASSWORD)
 go-element login --homeserver https://matrix.example.org --user alice
@@ -53,7 +55,7 @@ State lives in `~/.local/state/go-element` (`--dir` or `GO_ELEMENT_DIR`): `sessi
 
 ## How it works
 
-```
+```text
 MCP client ──stdio──▶ go-element mcp ──▶ mautrix client ──HTTPS──▶ homeserver
                           │                  │
                      tool handlers      crypto helper (Olm/Megolm, pure-Go goolm)
@@ -68,7 +70,7 @@ MCP client ──stdio──▶ go-element mcp ──▶ mautrix client ──HT
 
 ## Encryption notes
 
-- The `goolm` build tag selects pure-Go Olm, so no C library is needed. SQLite (the crypto store) still needs cgo.
+- mautrix-go uses goolm, a pure-Go Olm, by default, so `libolm` is not needed and the build takes no tags. SQLite (the crypto store) still needs cgo, so building needs a C compiler.
 - `import-keys` unlocks secret storage with your recovery key, takes the backup key out of it and imports every session from the latest server-side backup. Run it again later to pick up newer backups.
 - `verify` imports your cross-signing keys from secret storage with the recovery key, then signs this device and your master key. Other clients then show the session as verified. `verify --status` only reports, and exits non-zero while the device is unverified.
 - `listen` is the interactive way: it waits for a verification request from your own other session (Element: Settings > Sessions > go-element > Verify session), prints the emojis, and confirms when you type `y`.
@@ -80,8 +82,8 @@ MCP client ──stdio──▶ go-element mcp ──▶ mautrix client ──HT
 ## Development
 
 ```sh
-just build   # go build -tags goolm
-just test    # go test -tags goolm -race ./...
+just build   # go build
+just test    # go test -race ./...
 just lint    # golangci-lint run
 ```
 

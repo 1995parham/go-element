@@ -1,12 +1,12 @@
 default:
     @just --list
 
-# pure-Go Olm (goolm) so no libolm install is needed; sqlite still needs cgo
+# mautrix uses pure-Go Olm (goolm), so no libolm install is needed; sqlite still needs cgo
 build:
-    go build -tags goolm -o go-element ./cmd/go-element
+    go build -o go-element ./cmd/go-element
 
 test:
-    go test -tags goolm -race ./...
+    go test -race ./...
 
 lint:
     golangci-lint run -c .golangci.yml
