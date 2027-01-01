@@ -1,7 +1,7 @@
 # go-element
 
-[![test](https://github.com/secretbol/go-element/actions/workflows/test.yaml/badge.svg)](https://github.com/secretbol/go-element/actions/workflows/test.yaml)
-[![codeql](https://github.com/secretbol/go-element/actions/workflows/codeql.yml/badge.svg)](https://github.com/secretbol/go-element/actions/workflows/codeql.yml)
+[![test](https://github.com/1995parham/go-element/actions/workflows/test.yaml/badge.svg)](https://github.com/1995parham/go-element/actions/workflows/test.yaml)
+[![codeql](https://github.com/1995parham/go-element/actions/workflows/codeql.yml/badge.svg)](https://github.com/1995parham/go-element/actions/workflows/codeql.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI agent read and send **end-to-end encrypted** Matrix / Element messages as you. It is one static Go binary built on [mautrix-go](https://github.com/mautrix/go) and the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). It needs no `libolm` and no Python.
@@ -14,7 +14,7 @@ An [MCP](https://modelcontextprotocol.io) server that lets an AI agent read and 
 ## Quick start
 
 ```sh
-go install -tags goolm github.com/secretbol/go-element/cmd/go-element@latest
+go install -tags goolm github.com/1995parham/go-element/cmd/go-element@latest
 
 # 1. log in: creates a NEW device called "go-element" (password from a prompt, a pipe or GO_ELEMENT_PASSWORD)
 go-element login --homeserver https://matrix.example.org --user alice

@@ -16,8 +16,8 @@ import (
 	"github.com/urfave/cli/v3"
 	"golang.org/x/term"
 
-	"github.com/secretbol/go-element/internal/infra/matrix"
-	"github.com/secretbol/go-element/internal/infra/mcpserver"
+	"github.com/1995parham/go-element/internal/infra/matrix"
+	"github.com/1995parham/go-element/internal/infra/mcpserver"
 )
 
 // Execute builds the command tree and runs it, exiting non-zero on error.

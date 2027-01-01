@@ -12,7 +12,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"maunium.net/go/mautrix/id"
 
-	"github.com/secretbol/go-element/internal/infra/matrix"
+	"github.com/1995parham/go-element/internal/infra/matrix"
 )
 
 // Server is the MCP server for one logged-in Matrix client.

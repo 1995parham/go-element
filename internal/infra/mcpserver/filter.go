@@ -3,7 +3,7 @@ package mcpserver
 import (
 	"strings"
 
-	"github.com/secretbol/go-element/internal/infra/matrix"
+	"github.com/1995parham/go-element/internal/infra/matrix"
 )
 
 func filterRooms(rooms []matrix.Room, a roomsArgs) []matrix.Room {

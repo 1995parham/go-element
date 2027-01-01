@@ -1,4 +1,4 @@
-module github.com/secretbol/go-element
+module github.com/1995parham/go-element
 
 go 1.27.4
 
