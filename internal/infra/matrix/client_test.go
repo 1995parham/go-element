@@ -39,6 +39,13 @@ func (f *fakeHS) record(r *http.Request) {
 	f.body = append(f.body, b)
 }
 
+// writeJSON answers with v, or with a 500 that fails the test's client call.
+func writeJSON(w http.ResponseWriter, v any) {
+	if err := json.NewEncoder(w).Encode(v); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
 func (f *fakeHS) handler() http.Handler {
 	type dn = map[string]any
 	members := map[string]map[string]dn{
@@ -49,10 +56,10 @@ func (f *fakeHS) handler() http.Handler {
 	names := map[string]string{string(group): "Garden Club", string(group2): "Garden Club Archive"}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/_matrix/client/v3/joined_rooms", func(w http.ResponseWriter, _ *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"joined_rooms": []string{string(dmRoom), string(group), string(group2)}})
+		writeJSON(w, map[string]any{"joined_rooms": []string{string(dmRoom), string(group), string(group2)}})
 	})
 	mux.HandleFunc("/_matrix/client/v3/rooms/{room}/joined_members", func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"joined": members[r.PathValue("room")]})
+		writeJSON(w, map[string]any{"joined": members[r.PathValue("room")]})
 	})
 	mux.HandleFunc("/_matrix/client/v3/rooms/{room}/state/m.room.name/", func(w http.ResponseWriter, r *http.Request) {
 		n, ok := names[r.PathValue("room")]
@@ -61,7 +68,7 @@ func (f *fakeHS) handler() http.Handler {
 			_, _ = w.Write([]byte(`{"errcode":"M_NOT_FOUND","error":"no name"}`))
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"name": n})
+		writeJSON(w, map[string]any{"name": n})
 	})
 	mux.HandleFunc("/_matrix/client/v3/rooms/{room}/state/m.room.canonical_alias/", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
@@ -69,7 +76,7 @@ func (f *fakeHS) handler() http.Handler {
 	})
 	mux.HandleFunc("/_matrix/client/v3/rooms/{room}/messages", func(w http.ResponseWriter, _ *http.Request) {
 		// newest first, as the spec's backward direction returns them
-		_ = json.NewEncoder(w).Encode(map[string]any{"chunk": []map[string]any{
+		writeJSON(w, map[string]any{"chunk": []map[string]any{
 			{"event_id": "$3", "type": "m.room.encrypted", "sender": "@a.lovelace:hs", "origin_server_ts": 3000,
 				"content": map[string]any{"algorithm": "m.megolm.v1.aes-sha2", "ciphertext": "x", "session_id": "s", "sender_key": "k"}},
 			{"event_id": "$2", "type": "m.room.message", "sender": "@a.lovelace:hs", "origin_server_ts": 2000,
@@ -86,10 +93,10 @@ func (f *fakeHS) handler() http.Handler {
 				"content": map[string]any{"algorithm": "m.megolm.v1.aes-sha2"},
 			})
 		}
-		_ = json.NewEncoder(w).Encode(state)
+		writeJSON(w, state)
 	})
 	mux.HandleFunc("/_matrix/client/v3/sync", func(w http.ResponseWriter, _ *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"next_batch": "s1", "rooms": map[string]any{"join": map[string]any{
+		writeJSON(w, map[string]any{"next_batch": "s1", "rooms": map[string]any{"join": map[string]any{
 			string(group): map[string]any{"unread_notifications": map[string]any{"notification_count": 4, "highlight_count": 0}},
 		}}})
 	})
