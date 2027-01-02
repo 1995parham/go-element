@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 534" role="img" aria-label="An agent finds a new message from Ada, shows a dry run of the reply, and sends it after the user says yes.">
+<rect width="1180" height="534" rx="28" fill="#0D3B36"/><rect x="24" y="24" width="1132" height="486" rx="16" fill="#0A2E2A"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="19">
+<text x="64" y="86" fill="#FFC53D" font-weight="700">You</text><text x="150" y="86" fill="#E9FBF3">Anything new from Ada? Say Thursday works for me.</text>
+<circle cx="158" cy="127" r="6" fill="#7CBCFF"/><text x="176" y="134"><tspan fill="#7CBCFF" font-weight="700">rooms</tspan><tspan fill="#8FC0B1" dx="12">unread: true</tspan></text>
+<path d="M158 138v16q0 7 7 7h6" fill="none" stroke="#8FC0B1" stroke-width="2"/><text x="180" y="168" fill="#E9FBF3">Ada, 2 members, 1 unread</text>
+<circle cx="158" cy="195" r="6" fill="#7CBCFF"/><text x="176" y="202"><tspan fill="#7CBCFF" font-weight="700">history</tspan><tspan fill="#8FC0B1" dx="12">room: "Ada", limit: 1</tspan></text>
+<path d="M158 206v16q0 7 7 7h6" fill="none" stroke="#8FC0B1" stroke-width="2"/><text x="180" y="236" fill="#E9FBF3">Ada: Can we move lunch to Thursday?<tspan fill="#8FC0B1" dx="14">decrypted</tspan></text>
+<circle cx="158" cy="263" r="6" fill="#7CBCFF"/><text x="176" y="270"><tspan fill="#7CBCFF" font-weight="700">send</tspan><tspan fill="#8FC0B1" dx="12">room: "Ada", text: "Thursday works for me!"</tspan></text>
+<path d="M158 274v16q0 7 7 7h6" fill="none" stroke="#8FC0B1" stroke-width="2"/><text x="180" y="304" fill="#FFA366" font-weight="700">Dry run: nothing sent. The room is Ada, with 2 members.</text>
+<text x="64" y="352" fill="#5FE0A8" font-weight="700">Agent</text><text x="150" y="352" fill="#E9FBF3">Ada asks to move lunch to Thursday. Shall I send "Thursday works for me!"?</text>
+<text x="64" y="386" fill="#FFC53D" font-weight="700">You</text><text x="150" y="386" fill="#E9FBF3">Yes</text>
+<circle cx="158" cy="427" r="6" fill="#7CBCFF"/><text x="176" y="434"><tspan fill="#7CBCFF" font-weight="700">send</tspan><tspan fill="#8FC0B1" dx="12">room: "Ada", text: "Thursday works for me!", yes: true</tspan></text>
+<path d="M158 438v16q0 7 7 7h6" fill="none" stroke="#8FC0B1" stroke-width="2"/><text x="180" y="468" fill="#5FE0A8" font-weight="700">Sent, encrypted</text>
+</g>
+</svg>

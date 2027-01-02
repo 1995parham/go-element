@@ -1,41 +1,67 @@
 # go-element
 
-[![test](https://github.com/1995parham/go-element/actions/workflows/test.yaml/badge.svg)](https://github.com/1995parham/go-element/actions/workflows/test.yaml)
-[![codeql](https://github.com/1995parham/go-element/actions/workflows/codeql.yml/badge.svg)](https://github.com/1995parham/go-element/actions/workflows/codeql.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+<p align="center">
+<img alt="go-element: let an AI agent read and send your encrypted Matrix messages. A panda and a robot hold up screens that show the same seven pictures, as in a Matrix device verification." src="docs/images/banner.webp" width="100%">
+</p>
 
-An [MCP](https://modelcontextprotocol.io) server that lets an AI agent read and send **end-to-end encrypted** Matrix / Element messages as you. It is one Go binary built on [mautrix-go](https://github.com/mautrix/go) and the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). It needs no `libolm` and no Python.
+[![test](https://img.shields.io/github/actions/workflow/status/1995parham/go-element/test.yaml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=test)](https://github.com/1995parham/go-element/actions/workflows/test.yaml)
+[![codeql](https://img.shields.io/github/actions/workflow/status/1995parham/go-element/codeql.yml?branch=main&style=flat-square&logo=github&label=codeql)](https://github.com/1995parham/go-element/actions/workflows/codeql.yml)
+[![Go version](https://img.shields.io/github/go-mod/go-version/1995parham/go-element?style=flat-square&logo=go&logoColor=white&color=5AA9FF)](go.mod)
+[![MCP server](https://img.shields.io/badge/MCP-server-7B61E8?style=flat-square&logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io)
+[![Matrix](https://img.shields.io/badge/Matrix-encrypted-19B5B0?style=flat-square&logo=matrix&logoColor=white)](https://matrix.org)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-F0527A?style=flat-square)](LICENSE)
 
-- Reads and decrypts history, including rooms from before this device existed (key-backup restore).
-- Sends Markdown, as plain text and HTML, into encrypted rooms.
-- **Writes are dry runs by default.** `send` and `send_file` only send when the agent passes `yes: true`.
-- Finds rooms by id, alias, user (the DM with them) or name. An ambiguous name lists the candidates instead of guessing.
+An [MCP](https://modelcontextprotocol.io) server that lets an AI agent read and send **end-to-end encrypted** Matrix / Element messages as you. It is one Go binary built on [mautrix-go](https://github.com/mautrix/go) and the official [MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk).
+
+- 🔐 **Encrypted both ways.** It decrypts history, including rooms from before this device existed, and refuses to send plaintext into an encrypted room.
+- ✋ **Nothing is sent by accident.** `send` and `send_file` are dry runs until the agent passes `yes: true`.
+- 🎯 **The right room.** It finds a room by id, alias, person or name. An ambiguous name lists the candidates instead of guessing.
+- 📦 **Easy to install.** One `go install`, with no `libolm` and no Python.
+
+## What it looks like
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/demo-light.svg">
+  <img alt="An agent finds a new message from Ada, shows a dry run of the reply with the room and its 2 members, and sends it encrypted after the user says yes." src="docs/images/demo-dark.svg" width="100%">
+</picture>
+</p>
+
+The picture is an example with made-up names. The agent asks before it sends because the server tells it to, and the dry run shows where the message would go.
 
 ## Quick start
 
-It needs Go 1.27.5 or later and a C compiler.
+You need Go 1.27.5 or later and a C compiler.
+
+**1. Install it and log in.** This makes a new device called "go-element" on your account. The password comes from a prompt, a pipe or `GO_ELEMENT_PASSWORD`.
 
 ```sh
 go install github.com/1995parham/go-element/cmd/go-element@latest
-
-# 1. log in: creates a NEW device called "go-element" (password from a prompt, a pipe or GO_ELEMENT_PASSWORD)
 go-element login --homeserver https://matrix.example.org --user alice
+```
 
-# 2. restore old room keys from your server-side key backup (optional, once)
+**2. Restore your old messages and verify the device.** Both commands read your recovery key from standard input, so any password manager that prints it works. Without this step the agent cannot read old encrypted messages, and other clients show the device as unverified.
+
+```sh
 gopass show -o path/to/recovery-key | go-element import-keys
-
-# 3. prove it works
-go-element whoami
-
-# 3b. verify the new device so other clients stop showing it as unverified (recovery key again)
 gopass show -o path/to/recovery-key | go-element verify
-go-element verify --status   # report only
+```
 
-# 4. give it to Claude Code (or any MCP client)
+**3. Check it, and give it to your agent.** This is the command for Claude Code; any MCP client can run `go-element mcp`.
+
+```sh
+go-element whoami
+go-element verify --status
 claude mcp add element -- go-element mcp
 ```
 
-State lives in `~/.local/state/go-element` (`--dir` or `GO_ELEMENT_DIR`): `session.json` (access token, mode 0600) and `crypto.db` (device keys). **Never copy that directory to another machine**: two copies of one device break each other's encryption sessions. Log in again there instead.
+> [!WARNING]
+> Never copy the state directory, `~/.local/state/go-element`, to another machine. Two copies of one device break each other's encryption sessions. Log in again there instead.
+
+> [!IMPORTANT]
+> The recovery key and the session file are as sensitive as your password. Do not put them in a repository.
+
+The state directory holds `session.json` (the access token, mode 0600) and `crypto.db` (the device keys). Change it with `--dir` or `GO_ELEMENT_DIR`.
 
 ## Tools
 
@@ -55,12 +81,22 @@ State lives in `~/.local/state/go-element` (`--dir` or `GO_ELEMENT_DIR`): `sessi
 
 ## How it works
 
-```text
-MCP client ──stdio──▶ go-element mcp ──▶ mautrix client ──HTTPS──▶ homeserver
-                          │                  │
-                     tool handlers      crypto helper (Olm/Megolm, pure-Go goolm)
-                                              │
-                                        crypto.db (SQLite)
+```mermaid
+flowchart LR
+    agent(["🤖 MCP client"]) -- stdio --> mcp["go-element mcp<br/>tool handlers"]
+    mcp --> client["mautrix client"]
+    client -- HTTPS --> hs(["Matrix homeserver"])
+    client <--> crypto["crypto helper<br/>Olm and Megolm in pure Go"]
+    crypto <--> db[("crypto.db<br/>SQLite")]
+
+    classDef blue fill:#5AA9FF,stroke:#1559B0,color:#10322D
+    classDef green fill:#3DC48B,stroke:#0B7A4B,color:#10322D
+    classDef yellow fill:#FFC53D,stroke:#8A5A00,color:#10322D
+    classDef orange fill:#FF8A3D,stroke:#B04A00,color:#10322D
+    class agent blue
+    class mcp,client green
+    class crypto,db yellow
+    class hs orange
 ```
 
 - `internal/infra/matrix` wraps the Matrix client: session, rooms, history, send and key-backup restore.
@@ -70,14 +106,44 @@ MCP client ──stdio──▶ go-element mcp ──▶ mautrix client ──HT
 
 ## Encryption notes
 
-- mautrix-go uses goolm, a pure-Go Olm, by default, so `libolm` is not needed and the build takes no tags. SQLite (the crypto store) still needs cgo, so building needs a C compiler.
-- `import-keys` unlocks secret storage with your recovery key, takes the backup key out of it and imports every session from the latest server-side backup. Run it again later to pick up newer backups.
-- `verify` imports your cross-signing keys from secret storage with the recovery key, then signs this device and your master key. Other clients then show the session as verified. `verify --status` only reports, and exits non-zero while the device is unverified.
-- `listen` is the interactive way: it waits for a verification request from your own other session (Element: Settings > Sessions > go-element > Verify session), prints the emojis, and confirms when you type `y`.
-- `mcp` answers those requests too, while it serves. It accepts a request from your own account only and starts emoji (SAS) verification. Because stdin carries MCP, the comparison goes through two tools: `verification` shows the state (`idle`, `requested`, `ready`, `comparing`, `done`, `failed`) and the emojis, and `verification_confirm` with `match: true` confirms. Confirm only after you compared the emojis yourself; an unanswered comparison fails after 5 minutes.
-- `send` and `send_file` read the room's state from the server before every send and **refuse to send plaintext into an encrypted room**; `send_file` uploads only ciphertext there. (An early build sent plaintext because its state cache had not seen the room's encryption event.)
-- `[undecryptable: ...]` means this device does not have that room key: the message is newer than the last backup and its sender has not shared the key.
-- The recovery key and the session file are as sensitive as your password. Do not put them in a repository.
+<details>
+<summary><b>Restoring old room keys</b></summary>
+
+`import-keys` unlocks secret storage with your recovery key, takes the backup key out of it and imports every session from the latest server-side backup. Run it again later to pick up newer backups.
+
+</details>
+
+<details>
+<summary><b>Verifying the device, with the recovery key or with emojis</b></summary>
+
+`verify` imports your cross-signing keys from secret storage with the recovery key, then signs this device and your master key. Other clients then show the session as verified. `verify --status` only reports, and exits non-zero while the device is unverified.
+
+`listen` is the interactive way: it waits for a verification request from your own other session (Element: Settings > Sessions > go-element > Verify session), prints the emojis, and confirms when you type `y`.
+
+`mcp` answers those requests too, while it serves. It accepts a request from your own account only and starts emoji (SAS) verification. Because stdin carries MCP, the comparison goes through two tools: `verification` shows the state (`idle`, `requested`, `ready`, `comparing`, `done`, `failed`) and the emojis, and `verification_confirm` with `match: true` confirms. Confirm only after you compared the emojis yourself; an unanswered comparison fails after 5 minutes.
+
+</details>
+
+<details>
+<summary><b>Sending into an encrypted room</b></summary>
+
+`send` and `send_file` read the room's state from the server before every send and **refuse to send plaintext into an encrypted room**; `send_file` uploads only ciphertext there. (An early build sent plaintext because its state cache had not seen the room's encryption event.)
+
+</details>
+
+<details>
+<summary><b>What <code>[undecryptable: ...]</code> means</b></summary>
+
+`[undecryptable: ...]` means this device does not have that room key: the message is newer than the last backup and its sender has not shared the key.
+
+</details>
+
+<details>
+<summary><b>Why the build needs a C compiler</b></summary>
+
+mautrix-go uses goolm, a pure-Go Olm, by default, so `libolm` is not needed and the build takes no tags. SQLite (the crypto store) still needs cgo, so building needs a C compiler.
+
+</details>
 
 ## Development
 
@@ -92,3 +158,5 @@ Tests run against an in-process fake homeserver, so they need no network. CI run
 ## License
 
 [Apache-2.0](LICENSE)
+
+The illustration in the banner was made with an image model.
